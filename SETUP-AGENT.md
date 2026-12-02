@@ -89,12 +89,13 @@ A desktop on the same GPU typically uses 0.3-1.5 GB; that is fine, but it lowers
 
 ```bash
 cd $WORK
-llama.cpp-nvfp4-kv/build/bin/llama-server -m models/Qwen3.8-27B-DMAIC_ASI-S16-Q3_K_XL.gguf \
+DMAIC_PREFILL_K=0 llama.cpp-nvfp4-kv/build/bin/llama-server -m models/Qwen3.8-27B-DMAIC_ASI-S16-Q3_K_XL.gguf \
   -ngl 99 -c 120064 --fit off -fa on -ctk nvfp4 -ctv nvfp4 -b 2048 -ub 256 -np 1 -kvu \
   --spec-type draft-mtp,ngram-simple -ctkd nvfp4 -ctvd nvfp4 --spec-draft-n-ubatch 64 \
   --host 127.0.0.1 --port 8080 > server.log 2>&1 &
 ```
 
+- `DMAIC_PREFILL_K=0` turns on the prefill split chooser (faster long-context prefill); keep it.
 - Success: within about a minute `server.log` contains `server is listening` and
   `curl -s http://127.0.0.1:8080/health` returns `{"status":"ok"}`.
 - `out of memory` / `failed to allocate` in the log: stop the server, lower `-c` by 8192 (112000, 104000, ...) and
